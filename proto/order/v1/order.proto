@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+package order.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/CuriosityShopCompany/contracts/gen/go/order/events/v1;ordereventsv1";
+
+service OrderService {
+  rpc PlaceOrder(PlaceOrderRequest) returns (PlaceOrderResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/orders"
+      body: "*"
+    };
+  }
+
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse) {
+    option (google.api.http) = {get: "/api/v1/orders/{order_id}"};
+  }
+
+  rpc ConfirmPayment(ConfirmPaymentRequest) returns (ConfirmPaymentResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/orders/{order_id}/payment"
+      body: "*"
+    };
+  }
+
+  rpc CancelOrder(CancelOrderRequest) returns (CancelOrderResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/orders/{order_id}/cancel"
+      body: "*"
+    };
+  }
+}
+
+message PickupPoint {
+  string id = 1;
+  string name = 2;
+  string address = 3;
+  string working_hours = 4;
+}
+
+message Order {
+  string id = 1;
+  OrderStatus order_status = 2;
+  string location = 3;
+  google.protobuf.Timestamp estimated_delivery_at = 4;
+  optional string pickup_code = 5;
+  PickupPoint pickup_point = 6;
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_REGISTERED = 1;
+  ORDER_STATUS_PAID = 2;
+  ORDER_STATUS_IN_TRANSIT = 3;
+  ORDER_STATUS_READY_FOR_PICKUP = 4;
+  ORDER_STATUS_COMPLETED = 5;
+  ORDER_STATUS_CANCELLATION_PENDING = 6;
+  ORDER_STATUS_CANCELLED = 7;
+}
+
+enum PaymentStatus {
+  PAYMENT_STATUS_UNSPECIFIED = 0;
+  PAYMENT_STATUS_SUCCESSFUL = 1;
+  PAYMENT_STATUS_FAILED = 2;
+}
+
+message PlaceOrderRequest {
+  string customer_id = 1;
+  string pickup_point_id = 2;
+}
+
+message PlaceOrderResponse {
+  Order order = 1;
+}
+
+message GetOrderRequest {
+  string order_id = 1;
+}
+
+message GetOrderResponse {
+  Order order = 1;
+}
+
+message ConfirmPaymentRequest {
+  string order_id = 1;
+}
+
+message ConfirmPaymentResponse {
+  PaymentStatus payment_status = 1;
+  OrderStatus order_status = 2;
+}
+
+message CancelOrderRequest {
+  string order_id = 1;
+}
+
+message CancelOrderResponse {
+  OrderStatus order_status = 1;
+}

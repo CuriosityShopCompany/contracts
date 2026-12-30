@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package order.events.v1;
+
+option go_package = "github.com/Eiji224/CuriosityShop/services/order-service/gen/go/kafka/order/v1;ordereventsv1";
+
+message PaymentSucceeded {
+  string order_id = 1;
+  string pickup_point_id = 2;
+}
