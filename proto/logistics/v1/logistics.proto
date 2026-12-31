@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package logistics.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/CuriosityShopCompany/contracts/gen/go/logistics/v1;logistics";
+
+
+service LogisticsService {
+    rpc GetDeliveryTerm (DeliveryTermInput) returns (DeliveryTerm);
+    rpc GetOrderLocation (OrderLocationInput) returns (OrderLocationData);
+}
+
+message DeliveryTermInput {
+  int64 order_id = 1;
+  int64 pickup_point_id = 2;
+}
+
+message DeliveryTerm {
+    google.protobuf.Timestamp expecting_arrival_datetime = 1;
+}
+
+message OrderLocationInput {
+    int64 order_id = 1;
+}
+
+message OrderLocationData {
+    string town_from = 1;
+    string town_to = 2;
+    google.protobuf.Timestamp started_at = 3;
+}
